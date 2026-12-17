@@ -1,6 +1,7 @@
 /*
  * Floating Domain Bar
- * Tested against Zen 1.22b / Gecko 155 on Windows.
+ * Tested against Zen 1.22b / Gecko 155 on Windows. macOS rules follow Zen's
+ * own window-control placement but have not been checked on a Mac yet.
  */
 
 :root {
@@ -165,6 +166,53 @@
   > image {
   color: inherit !important;
   fill: currentColor !important;
+}
+
+/* macOS (and Linux with left-placed GTK buttons) keeps the window controls on
+ * the left: Zen marks that with [zen-window-buttons-reversed]. Pin them to the
+ * top-left corner instead of the right, so the traffic lights never jump to
+ * the wrong side when Zen moves them into this collapsed toolbar. */
+:root[zen-window-buttons-reversed="true"]:not([customizing])
+  #zen-appcontent-navbar-wrapper
+  .titlebar-buttonbox-container {
+  inset: 0 auto auto 0 !important;
+}
+
+/* Cocoa places the native traffic lights at the bottom edge of the
+ * -moz-window-button-box, so let that box keep its native size and center it
+ * on the address field instead of stretching it to the 40px Windows row.
+ * Zen's own start margin and dot background (mono controls) are kept, so the
+ * placeholder dots stay aligned with the real buttons. */
+@media (-moz-platform: macos) {
+  :root[zen-window-buttons-reversed="true"]:not([customizing])
+    #zen-appcontent-navbar-wrapper
+    .titlebar-buttonbox-container {
+    inset: 0 auto auto var(--zen-toolbox-padding, 8px) !important;
+  }
+
+  :root:not([customizing])
+    #zen-appcontent-navbar-wrapper
+    .titlebar-buttonbox-container {
+    align-items: center !important;
+    height: var(--floating-domain-bar-header-space) !important;
+    padding-block: 0 !important;
+    background-repeat: repeat-x !important;
+    --zen-toolbar-element-bg: color-mix(
+      in srgb,
+      var(--floating-domain-bar-outer-foreground) 30%,
+      transparent
+    );
+  }
+
+  :root:not([customizing])
+    #zen-appcontent-navbar-wrapper
+    .titlebar-buttonbox-container
+    .titlebar-buttonbox {
+    align-self: center !important;
+    height: auto !important;
+    margin-block: 0 !important;
+    margin-inline: var(--zen-toolbox-padding, 8px) 0 !important;
+  }
 }
 
 /* Zen 1.23 auto-hides the controls in Only Sidebar (zen.view.hide-window-controls)

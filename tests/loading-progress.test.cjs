@@ -298,8 +298,9 @@ test("decorative render reuses a fill during loading but resets it between tabs"
   assert.equal(indicator.track.dataset.loadState, "idle");
 });
 
-function browserFixture({ messageManager } = {}) {
+function browserFixture({ messageManager, platform = "win", reversedButtons = false } = {}) {
   const root = new Element();
+  if (reversedButtons) root.setAttribute("zen-window-buttons-reversed", "true");
   const byId = id => descendants(root).find(node => node.id === id);
   for (const id of ["urlbar", "urlbar-container", "tabbrowser-tabbox", "tabbrowser-tabpanels",
     "navigator-toolbox", "back-button", "forward-button", "stop-reload-button", "PanelUI-button"]) {
@@ -334,6 +335,10 @@ function browserFixture({ messageManager } = {}) {
   const timers = new FakeTimers();
   const window = Object.assign(new Element(), {
     gBrowser, messageManager, innerWidth: 1200, innerHeight: 800,
+    AppConstants: { platform }, CSS: { supports: () => true },
+    STATE_MAXIMIZED: 1, windowState: 3, fullScreen: false, zoomActions: [],
+    maximize() { this.zoomActions.push("maximize"); },
+    restore() { this.zoomActions.push("restore"); },
     setTimeout: timers.setTimeout, clearTimeout: timers.clearTimeout,
     requestAnimationFrame: callback => timers.setTimeout(() => callback(timers.now), 16),
     cancelAnimationFrame: timers.clearTimeout,
@@ -532,6 +537,59 @@ test("unavailable canvas conversion does not stop future RGB sampling", () => {
   f.timers.advance(60);
   assert.equal(f.sent.at(-1).data.tone, "light");
   f.cleanup();
+});
+
+function keyDown(f, init) {
+  for (const listener of f.window.listeners.get("keydown")) {
+    listener({ key: "l", altKey: false, ctrlKey: false, metaKey: false, ...init });
+  }
+  return f.byId("urlbar").parentNode.hasAttribute("floating-domain-bar-native-open");
+}
+
+test("the address shortcut follows the platform accel key", () => {
+  const windows = browserFixture();
+  assert.equal(keyDown(windows, { metaKey: true }), false);
+  assert.equal(keyDown(windows, { ctrlKey: true }), true);
+  windows.window.__floatingDomainBarState.cleanup();
+
+  const mac = browserFixture({ platform: "macosx", reversedButtons: true });
+  assert.equal(keyDown(mac, { ctrlKey: true }), false, "Ctrl+L opens nothing on macOS");
+  assert.equal(keyDown(mac, { metaKey: true, key: "L" }), true);
+  mac.window.__floatingDomainBarState.cleanup();
+});
+
+test("header double-click zooms on Windows but is left to Cocoa on macOS", () => {
+  for (const [platform, expected] of [["win", ["maximize"]], ["macosx", []]]) {
+    const f = browserFixture({ platform });
+    const dragRegion = f.byId("floating-domain-bar-drag-region");
+    for (const listener of dragRegion.listeners.get("dblclick")) {
+      listener({ button: 0, preventDefault() {} });
+    }
+    assert.deepEqual(f.window.zoomActions, expected, platform);
+    f.window.__floatingDomainBarState.cleanup();
+  }
+});
+
+test("in Split View the window-control tone follows the panel under the controls", () => {
+  for (const [reversedButtons, expected] of [[false, "dark"], [true, "light"]]) {
+    let onPageColor;
+    const f = browserFixture({
+      reversedButtons,
+      messageManager: {
+        addMessageListener(_name, callback) { onPageColor = callback; },
+        removeMessageListener() {}, loadFrameScript() {},
+        broadcastAsyncMessage() {}, removeDelayedFrameScript() {},
+      },
+    });
+    f.split();
+    const [left, right] = f.tabs.map(tab => tab.linkedBrowser);
+    onPageColor({ target: left, data: { color: "rgb(255, 255, 255)", tone: "light" } });
+    onPageColor({ target: right, data: { color: "rgb(0, 0, 0)", tone: "dark" } });
+    const root = f.byId("urlbar").parentNode;
+    assert.equal(root.getAttribute("floating-domain-page-tone"), expected,
+      reversedButtons ? "left controls" : "right controls");
+    f.window.__floatingDomainBarState.cleanup();
+  }
 });
 
 test("manual cleanup detaches unload and is safe to repeat", () => {

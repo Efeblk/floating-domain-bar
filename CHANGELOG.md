@@ -2,6 +2,27 @@
 
 Bu projedeki önemli değişiklikler bu dosyada belgelenir.
 
+## [0.21.2] - 2026-12-17
+
+### Düzeltildi
+
+- macOS'ta trafik ışıkları sağ üst köşeye kayıyordu: Zen onları Collapsed
+  Sidebar, sağ kenar çubuğu ve bazı Compact Mode düzenlerinde gizlenen
+  araç çubuğuna taşıyor, mod ise bu kutuyu her zaman pencerenin sağına
+  sabitliyordu. Zen `zen-window-buttons-reversed` işaretini koyduğunda
+  (macOS ve düğmeleri solda olan Linux) kontroller artık sol üstte kalır.
+  macOS'ta yerel düğme kutusu doğal boyutunu korur ve adres kapsülüyle aynı
+  hizada ortalanır; Zen'in tek renkli nokta arka planı tek satırda kalır ve
+  sayfa tonuna göre görünür.
+- macOS'ta başlığa çift tıklamak pencereyi iki kez büyütüp geri alabiliyordu.
+  Bu artık tamamen macOS'a bırakılır; sistemin “başlık çubuğuna çift tıkla”
+  ayarı (büyüt, küçült ya da hiçbir şey) geçerlidir.
+- macOS'ta Ctrl+L hiçbir şey açmadığı hâlde düzenleyici konumunu açık
+  bırakıyordu; kısayol artık platformun tuşunu izler (macOS'ta Cmd+L,
+  diğerlerinde Ctrl+L).
+- Split View'da pencere düğmelerinin rengi, düğmeler soldayken en soldaki
+  panelin tonunu izler.
+
 ## [0.21.1] - 2026-11-19
 
 ### Düzeltildi

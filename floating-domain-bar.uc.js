@@ -21,6 +21,11 @@
   );
   const text = (english, turkish) => isTurkish ? turkish : english;
 
+  const isMacOS =
+    (globalThis.AppConstants?.platform ?? window.AppConstants?.platform) ===
+      "macosx" ||
+    /^Mac/i.test(window.navigator?.platform ?? "");
+
   function labelForURI(uri) {
     if (!uri) {
       return "";
@@ -265,9 +270,12 @@
     dragRegion.setAttribute("aria-hidden", "true");
 
     // CSS delegates dragging to the native window manager so Windows Snap works.
-    // This custom XUL target still needs its own double-click action.
+    // This custom XUL target still needs its own double-click action. macOS
+    // handles double-clicks in drag regions natively and honors the user's
+    // "double-click a window's title bar to" setting (zoom, minimize or
+    // nothing); toggling the window here as well would undo that action.
     const onWindowDragDoubleClick = event => {
-      if (event.button !== 0 || window.fullScreen) {
+      if (isMacOS || event.button !== 0 || window.fullScreen) {
         return;
       }
 
@@ -854,18 +862,33 @@
         );
       }
 
+      // The root tone colors the window controls, so in a split follow the
+      // panel under them: right on Windows, left on macOS (Zen marks
+      // left-placed controls with zen-window-buttons-reversed).
       let edgeBrowser = gBrowser.selectedBrowser;
       if (tabs.length >= 2) {
-        const rightmostTab = tabs.reduce((best, tab) => {
+        const controlsOnLeft =
+          document.documentElement.getAttribute(
+            "zen-window-buttons-reversed"
+          ) === "true";
+        const edgeOf = tab => {
+          const rect = getSplitContainer(tab)?.getBoundingClientRect();
+          if (!rect) {
+            return controlsOnLeft ? Infinity : -Infinity;
+          }
+          return controlsOnLeft ? rect.left : rect.right;
+        };
+        const edgeTab = tabs.reduce((best, tab) => {
           if (!best) {
             return tab;
           }
-          const right = getSplitContainer(tab)?.getBoundingClientRect().right ?? 0;
-          const bestRight =
-            getSplitContainer(best)?.getBoundingClientRect().right ?? 0;
-          return right > bestRight ? tab : best;
+          const edge = edgeOf(tab);
+          const bestEdge = edgeOf(best);
+          return (controlsOnLeft ? edge < bestEdge : edge > bestEdge)
+            ? tab
+            : best;
         }, null);
-        edgeBrowser = rightmostTab?.linkedBrowser ?? edgeBrowser;
+        edgeBrowser = edgeTab?.linkedBrowser ?? edgeBrowser;
       }
 
       // The bookmarks toolbar row starts at the top-left panel, which in a
@@ -1348,10 +1371,13 @@
       scheduleSplitSync(true);
     };
     const onWindowKeyDown = event => {
+      // Match Zen's accel key: Cmd+L on macOS, Ctrl+L elsewhere. Ctrl+L on a
+      // Mac opens nothing, so it must not leave the editor geometry armed.
+      const accelKey = isMacOS ? event.metaKey : event.ctrlKey;
       if (
         event.altKey ||
-        (!event.ctrlKey && !event.metaKey) ||
-        event.key.toLowerCase() !== "l"
+        !accelKey ||
+        event.key?.toLowerCase() !== "l"
       ) {
         return;
       }

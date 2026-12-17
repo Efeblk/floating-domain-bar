@@ -62,7 +62,11 @@ headless profile, including light/dark colors, both Split View directions and
 the bookmarks toolbar. Windows edge snapping was checked with mouse drags on
 Zen 1.23.3b in a separate visible profile, using Only Sidebar and Sidebar and
 Top Toolbar layouts.
-macOS and Linux have not been validated.
+On macOS, and on Linux with left-side window buttons, the window controls
+stay in the top-left corner where Zen places them, double-clicking the header
+follows the system title-bar setting, and only Cmd+L opens the editor. This
+was checked on Windows with Zen's left-side window-controls option; it has not
+yet been verified on a Mac.
 
 Other mods that reposition the address bar or navigation controls may conflict.
 If the UI does not update, reinstall the mod through Sine and restart Zen.

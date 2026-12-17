@@ -124,7 +124,11 @@ Sidebar and Top Toolbar yerleşimlerinde fareyle doğrulandı. Zen'in
 dahili arayüz kimlikleri sürümler arasında değişebildiği için gelecekteki büyük
 Zen güncellemeleri küçük uyumluluk düzeltmeleri gerektirebilir.
 
-Linux ve macOS henüz test edilmemiştir.
+macOS'ta (ve pencere düğmeleri solda olan Linux'ta) pencere düğmeleri Zen'in
+koyduğu sol üst köşede kalır, başlığa çift tıklama sistemin başlık çubuğu
+ayarına uyar ve düzenleyiciyi yalnızca Cmd+L açar. Bu, Windows'ta Zen'in
+pencere düğmelerini sola alma seçeneğiyle denendi; henüz gerçek bir Mac'te
+doğrulanmadı.
 
 ## Gizlilik
 
