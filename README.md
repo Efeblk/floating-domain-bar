@@ -2,6 +2,13 @@
 
 [English](README.md) · [Türkçe](README.tr.md)
 
+> [!WARNING]
+> **Archived / Discontinued:** This project is no longer maintained. Recent Zen
+> Browser updates introduced similar built-in functionality, so the repository
+> has been archived and the Sine Store submission
+> ([`sineorg/store#1232`](https://github.com/sineorg/store/pull/1232)) has been
+> withdrawn. Existing installations can be removed from **Settings → Sine Mods**.
+
 A minimal address bar mod for **Zen Browser**, installed with **Sine**.
 It reserves a real 52-pixel browser row above the page and shows the site's
 base domain while idle. Click it, or press Ctrl+L (Cmd+L on macOS), to open

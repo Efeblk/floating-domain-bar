@@ -4,6 +4,13 @@
 
 [English](README.md) · [Türkçe](README.tr.md)
 
+> [!WARNING]
+> **Arşivlendi / Geliştirme Durduruldu:** Bu proje artık geliştirilmiyor.
+> Zen Browser'ın son güncellemeleriyle benzer bir özellik yerleşik olarak
+> geldiği için depo arşivlendi ve Sine mağaza başvurusu
+> ([`sineorg/store#1232`](https://github.com/sineorg/store/pull/1232)) geri
+> çekildi. Kuruluysa `Ayarlar > Sine Mods` üzerinden kaldırabilirsiniz.
+
 Sine mağaza başvurusu ve yayınlama adımları: [başvuru rehberi](docs/SINE_SUBMISSION.md).
 
 [Ekran görüntüleri ve kısa demolar](docs/media/README.md) — gerçek Zen

@@ -1,5 +1,11 @@
 # Sine marketplace submission
 
+> [!WARNING]
+> **Withdrawn / Archived:** This project has been discontinued because recent
+> Zen Browser updates introduced similar built-in functionality. The pending
+> Sine Store submission ([`#1232`](https://github.com/sineorg/store/pull/1232))
+> was withdrawn on **2026-12-18** and this repository is archived.
+
 The package supports repository installation. Listing it in Sine's marketplace
 requires a separate review by the store maintainers.
 
@@ -22,8 +28,10 @@ automation closed after opening PR
 PR was open and unreviewed, with conflicts in `marketplace.json`. On
 **2026-10-22** maintainer CosmoCreeper approved the concept and asked for the
 AI usage status in the metadata; `"ai": "yes"` was added to `theme.json` on
-**2026-11-18**. Do not open another submission. Leave conflict resolution to the
-maintainers' automation unless they ask.
+**2026-11-18**. On **2026-12-18**, the submission was withdrawn and closure of
+PR [#1232](https://github.com/sineorg/store/pull/1232) was requested because
+recent Zen Browser updates added similar built-in behavior and this project is
+archived.
 
 The PR snapshots v0.20.4. Once listed, the store's update workflow pulls the
 current `theme.json` from `homepage`, so later releases need no new
